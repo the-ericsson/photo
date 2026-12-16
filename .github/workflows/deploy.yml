@@ -16,8 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
-        # with:
-        #   path: .   # set this if the Astro project isn't at the repo root
 
   deploy:
     needs: build
