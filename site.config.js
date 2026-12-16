@@ -6,8 +6,12 @@ export default {
   description: 'Photographs by Ericsson, hung on a drying line with the camera data of every print.', // PLACEHOLDER: your own one-liner
   bio: [
     // PLACEHOLDER: two or three sentences in your own voice.
-    'I never really was the greatest painter or sketcher, but from the first Kindle Fire I had, I always loved taking photos and vidoes. I found out I still wasn\'t that good but that\'s the beauty of it. I then got a phone, and for a little bit I took photos with an iPhone 6s Plus, then an iPhone 13, and now an iPhone 17, Casio Exilim EX-Z80, Canon Sure Shot Telemax, Canon EOS Rebel T7, and most recently, a Sony a6300. I\'ve been taking photos for a while now, and I\'ve learned a lot about photography and how to take better photos. I\'ve also learned a lot about myself and how to express myself through photography.  I always say, "Photography is wonderful beacause unlike painting or drawing, God has already laid out the beauty; I just need to capture it." I hope you enjoy my photos as much as I enjoy taking them.',
+    'I never really was the greatest painter or sketcher, but from the first Kindle Fire I had, I always loved taking photos and videos. I found out I still wasn\'t that good but that\'s the beauty of it. I then got a phone, and for a little bit I took photos with an iPhone 6s Plus, then an iPhone 13, and now an iPhone 17, Casio Exilim EX-Z80, Canon Sure Shot Telemax, Canon EOS Rebel T7, and most recently, a Sony a6300. I\'ve been taking photos for a while now, and I\'ve learned a lot about photography and how to take better photos. I\'ve also learned a lot about myself and how to express myself through photography. I always say, "Photography is wonderful because unlike painting or drawing, God has already laid out the beauty; I just need to capture it." I hope you enjoy my photos as much as I enjoy taking them.',
   ],
+  // PLACEHOLDER: your portrait on the About page. Drop the file in public/ (e.g. public/portrait.jpg) and set
+  // portrait: 'portrait.jpg'. While null, the page shows an empty placeholder frame.
+  portrait: null,
+  portraitAlt: 'Portrait of Ericsson Ansah-Antwi', // describe the photo once it's in
   contact: [
     { label: 'Email', value: 'ericsson@mit.edu', href: 'mailto:ericsson@mit.edu' },
     { label: 'Instagram', value: 'ericsson.zip', href: 'https://instagram.com/ericsson.zip' },

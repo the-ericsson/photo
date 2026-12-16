@@ -1,0 +1,30 @@
+---
+// GitHub Pages serves this for any missing path, at any depth, so every link is rooted at the base.
+import '../styles/base.css';
+import config from '../site.config.js';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <Head title={`Not found / ${config.title}`} description="This page isn't on the line." page={false} />
+</head>
+<body>
+  <main id="main">
+    <Header root={root} />
+    <section class="nf">
+      <h1>Not found</h1>
+      <p>No print hangs at this address.</p>
+      <p><a class="bk" href={root}>Back to the line</a><a class="bk" href={`${root}prints/`}>See the index</a></p>
+    </section>
+  </main>
+</body>
+</html>
+<style>
+  .nf { min-height: 100vh; display: grid; align-content: end; gap: 14px; padding: 150px var(--pad) 48px; }
+  h1 { font: 400 clamp(72px, 12vw, 176px)/0.78 'Rozha One', Georgia, serif; letter-spacing: -0.03em; text-transform: none; padding-top: 0.1em; }
+  p { color: var(--mute); }
+  p:last-child { display: flex; gap: 28px; color: var(--ink); }
+</style>

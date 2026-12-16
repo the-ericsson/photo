@@ -4,11 +4,12 @@ import '../styles/contact.css';
 import config from '../site.config.js';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
+import Contacts from '../components/Contacts.astro';
 ---
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <Head title={`Contact / ${config.title}`} description={`How to get in touch with ${config.name}: email, Instagram, LinkedIn and GitHub.`} search="The Contact page of a photography portfolio, black, in one monospace face: one big row per contact (email, Instagram, LinkedIn, GitHub), each a link whose small label takes brackets on hover." />
+  <Head title={`Contact / ${config.title}`} description={`How to get in touch with ${config.name}: email, Instagram, LinkedIn and GitHub.`} theme="#0b0b0b" />
 </head>
 <body>
   <a class="skip" href="#contact">Skip to Contact</a>
@@ -16,12 +17,7 @@ import Header from '../components/Header.astro';
     <Header root="../" current="contact" />
     <section class="ct" id="contact" aria-labelledby="contact-h">
       <h1 class="vh" id="contact-h">Contact {config.name}</h1>
-      <ul class="ct-list">
-        {config.contact.map((c) => {
-          const out = !c.href.startsWith('mailto:');
-          return <li><a class="ct-row" href={c.href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined}><span class="ct-v">{c.value}</span><span class="bk">{c.label}{out && <span class="vh"> (opens in a new tab)</span>}</span></a></li>;
-        })}
-      </ul>
+      <Contacts list="ct-list" link="ct-row" inside />
       <footer class="ct-foot"><p>&copy; {new Date().getFullYear()} {config.fullName}</p></footer>
     </section>
   </main>

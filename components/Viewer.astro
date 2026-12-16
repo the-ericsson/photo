@@ -1,27 +1,32 @@
 ---
-// A print taken down: a face-mounted acrylic block with an aluminium back, and its record beside it.
+// A print taken down: a face-mounted acrylic block with an aluminium back. The record lives on the back only.
 import '../styles/viewer.css';
 const { frames, close = 'Close' } = Astro.props;
 ---
 <div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vtitle" hidden>
   <div class="vbg" id="vbg"></div>
+  <button type="button" class="vx" id="vx" aria-label="Close the print">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M9 8.5C16 16 23 23.5 31.5 32" /><path pathLength="1" d="M31 8C24 15.5 16.5 23 8.5 31.5" /><path class="ghost" d="M9.9 9.1C16.9 16.6 23.9 24.1 32.4 32.6M31.9 8.6C24.9 16.1 17.4 23.6 9.4 32.1" /></svg>
+  </button>
   <div class="vstage" id="vstage">
     <div class="vshade" id="vshade" aria-hidden="true"></div>
-    <div class="vbox" id="vbox" role="button" tabindex="0" aria-label="Turn the block over to read its back"><div class="vblock" id="vblock"></div></div>
+    <div class="vbox" id="vbox"><div class="vblock" id="vblock"></div></div>
   </div>
-  <aside class="sheet" id="sheet">
-    <h2 id="vtitle"></h2>
-    <p class="vroll" id="vroll"></p>
-    <dl class="record" id="vrec"></dl>
-    <div class="hist" id="vhist" role="img" aria-label="Luminance histogram of this print"></div>
+  <div class="sheet" id="sheet">
+    <div class="vname">
+      <h2 id="vtitle"></h2>
+      <p class="vroll" id="vroll"></p>
+    </div>
     <div class="vctl">
+      <span id="vdate"></span>
       <button type="button" class="bk" id="vprev">Prev</button>
       <span id="vpos"></span>
       <button type="button" class="bk" id="vnext">Next</button>
       <button type="button" class="bk" id="vturn">Turn over</button>
       <button type="button" class="bk" id="vclose">{close}</button>
     </div>
-    <p class="vhint">Scroll for the next print. Click the block to turn it over.</p>
-  </aside>
+  </div>
+  <div class="vglass" id="vglass" aria-hidden="true"><div class="vlens"></div><span class="vhandle"></span></div>
+  <p class="tcap" id="vcap" aria-live="polite"></p>
 </div>
 <script type="application/json" id="frames" set:html={JSON.stringify(frames).replace(/</g, '\\u003c')} />

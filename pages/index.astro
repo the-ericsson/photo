@@ -14,11 +14,31 @@ const { rolls, frames } = await loadArchive();
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <Head title={config.title} description={config.description} search="A photography portfolio hung on a drying line in a white darkroom. Each photo is a white-bordered print held by a red clip on one sagging wire; scrolling walks the line and the prints swing with pendulum physics, and a clear acrylic magnifier that turns the name red can be dragged over them. Taking a print down turns it into a face-mounted acrylic block that tilts, turns over to an engraved aluminium back, and scrolls to the next print. Below the line sits a black About section with a short bio and contact links." />
+  <Head title={config.title} description={config.description} />
+  <script is:inline>
+    // Hide the wall until the script has hung it (scripts/intro.js lifts this); once per session it plays the opening.
+    (function () {
+      var c = document.documentElement.classList;
+      c.add('loading');
+      try { if (sessionStorage.getItem('intro')) c.add('seen'); } catch (e) {}
+      // The title card shows only in the name's own font, so it never swaps mid-intro.
+      if (document.fonts) document.fonts.load('100px "Rozha One"').then(function () { c.add('fonted'); }, function () {});
+      // Showing the page: the loader fades out, and #main (inert while hidden) takes clicks and focus again.
+      window.__introEnd = function () {
+        clearTimeout(window.__fs);
+        c.remove('loading', 'handoff');
+        var m = document.getElementById('main');
+        if (m) m.inert = false;
+      };
+      // Fail-safe: whatever goes wrong in the script, the page shows. scripts/intro.js re-arms it for its own length.
+      window.__fs = setTimeout(window.__introEnd, 4500);
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to About</a>
   <main id="main">
+  <script is:inline>if (document.documentElement.classList.contains('loading')) document.getElementById('main').inert = true;</script>
     <section class="walk" id="prints" aria-label="Prints on the line">
       <div class="stage" id="stage">
         <Header root="./" current="line" add />
@@ -32,11 +52,18 @@ const { rolls, frames } = await loadArchive();
           <p id="count">{frames.length} prints, newest first</p>
         </div>
         <h1 class="name" id="name">{config.name}</h1>
+        <p class="tcap" id="tcap" aria-live="polite"></p>
       </div>
     </section>
     <AboutHome foot="Drop JPEGs anywhere on the line to hang your own. Only this browser keeps them." />
   </main>
 
+  <div class="intro" id="intro" aria-hidden="true">
+    <p class="intro-name">{config.name}</p>
+    <div class="intro-mag"><p class="intro-name">{config.name}</p></div>
+    <div class="loupe intro-glass"><div class="lens"></div><span class="handle"></span></div>
+    <p class="intro-count">{frames.length} prints</p>
+  </div>
   <Viewer frames={frames} close="Hang it back" />
   <div class="dropnote" aria-hidden="true">Drop to hang them on the line</div>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>

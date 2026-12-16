@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 230 230">
+  <!-- The magnifier resting on the i of the name, as on the home page: the dot, red through the glass, centred in the lens. -->
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".35" stop-color="#ffb3e6"/><stop offset=".65" stop-color="#fff4a8"/><stop offset="1" stop-color="#a8ffd8"/></linearGradient>
+    <linearGradient id="rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4fbfa"/><stop offset=".5" stop-color="#bfdcd8"/><stop offset="1" stop-color="#f4fbfa"/></linearGradient>
+    <radialGradient id="shine" cx=".32" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- the i's stem, coming out from under the glass -->
+  <path d="M96 190H150V262H96Z" fill="#0e0e0e"/>
+  <!-- the rod, at -45deg from the lens's lower right -->
+  <g transform="translate(181.7 181.7) rotate(-45)"><rect x="-13" y="-6" width="26" height="110" rx="8" fill="url(#rod)" stroke="#0e0e0e" stroke-opacity=".6" stroke-width="7"/></g>
+  <circle cx="123" cy="123" r="83" fill="#fff" stroke="#0e0e0e" stroke-opacity=".5" stroke-width="16"/>
+  <circle cx="123" cy="123" r="76" fill="none" stroke="url(#ring)" stroke-width="7"/>
+  <circle cx="123" cy="123" r="53" fill="#d7261e"/>
+  <circle cx="123" cy="123" r="53" fill="url(#shine)"/>
+</svg>

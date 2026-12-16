@@ -1,25 +1,47 @@
 ---
-// The corner header from the acrylic room: name top left, places and the Boston clock top right.
+// The corner header from the acrylic room: name top left; places, Contact and the BOS/SLC clocks top right.
+// Desktop: one row. Phones: a [Menu] button opens the same links as a stack.
 import config from '../site.config.js';
 const { root = './', current, add = false } = Astro.props;
-const links = [['line', 'Line', root], ['index', 'Index', `${root}prints/`], ['about', 'About', `${root}about/`]];
+const links = [['line', 'Line', root], ['index', 'Index', `${root}prints/`], ['about', 'About', `${root}about/`], ['contact', 'Contact', `${root}contact/`]];
+const clocks = [['BOS', 'America/New_York'], ['SLC', 'America/Denver']];
 ---
 <header class="hd" id="hd">
   <div class="tl">
     <a class="logo" href={root}>{config.name}<span>Photographs</span></a>
   </div>
   <div class="tr">
-    <nav aria-label="Site">
-      {links.map(([k, t, href]) => <a class="bk" href={href} aria-current={k === current ? 'page' : undefined}>{t}</a>)}
-      {add && <button type="button" class="bk" id="add">Add photos</button>}
-      {config.mainSite && <a class="bk" href={config.mainSite}>Main site</a>}
-    </nav>
-    <div class="when"><span>[BOS] <span id="clock">&nbsp;</span></span><a class="bk" href={`${root}contact/`} aria-current={current === 'contact' ? 'page' : undefined}>Say hello!</a></div>
+    <button type="button" class="bk burger" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="o">Menu</span><span class="x">Close</span></button>
+    <div class="menu" id="menu">
+      <nav aria-label="Site">
+        {links.map(([k, t, href]) => <a class="bk" href={href} aria-current={k === current ? 'page' : undefined}>{t}</a>)}
+        {add && <button type="button" class="bk" id="add">Add photos</button>}
+        {config.mainSite && <a class="bk" href={config.mainSite}>Main site</a>}
+      </nav>
+      <div class="when">{clocks.map(([c, tz]) => <span>[{c}] <span data-tz={tz}>&nbsp;</span></span>)}</div>
+    </div>
   </div>
 </header>
 <script>
-  const clock = document.getElementById('clock');
-  const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); };
-  tick();
-  setInterval(tick, 15000);
+  for (const el of document.querySelectorAll('[data-tz]')) {
+    const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: el.dataset.tz });
+    const tick = () => { el.textContent = fmt.format(new Date()); };
+    tick();
+    setInterval(tick, 15000);
+  }
+  const btn = document.getElementById('menu-btn'), menu = document.getElementById('menu');
+  const set = (open) => btn.setAttribute('aria-expanded', String(open));
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (e) => { if (e.target.closest('button')) set(false); }); // "Add photos" opens a picker; fold the menu first
+  const open = () => btn.getAttribute('aria-expanded') === 'true';
+  document.addEventListener('keydown', (e) => {
+    if (!open()) return;
+    if (e.key === 'Escape') { set(false); btn.focus(); }
+    if (e.key !== 'Tab') return;
+    // While the menu is open, Tab wraps between [Close] and the menu's own links.
+    const items = [btn, ...menu.querySelectorAll('a, button')], first = items[0], last = items[items.length - 1];
+    if (e.shiftKey ? document.activeElement === first : document.activeElement === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (!items.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+  });
+  document.addEventListener('click', (e) => { if (open() && !btn.parentElement.contains(e.target)) set(false); }); // a click outside folds it
 </script>

@@ -1,9 +1,9 @@
 /* Drying Line: white darkroom wall, one wire, red clips, fibre prints, and an acrylic magnifier. */
-:root { --paper: #f6f4ef; --pencil: #4a4a4a; }
+:root { --paper: #f6f4ef; --pencil: #4a4a4a; --zoom: 1.9; /* the magnifier's zoom, read by scripts/intro.js */ }
 
 .walk { position: relative; }
 .stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; }
-.js .stage { position: sticky; top: 0; }
+.js .stage { position: sticky; top: 0; touch-action: pan-y pinch-zoom; }
 
 .wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
 .wire path { fill: none; stroke: var(--ink); stroke-width: 1.3; }
@@ -22,11 +22,12 @@ html:not(.js) .print .paper { width: calc(300px * min(var(--ar), 1.4)); }
 .tag { position: relative; display: block; transform-origin: 50% 0; }
 .tag .card { display: grid; background: var(--paper); padding: 10px 12px 11px; width: 124px; box-shadow: 0 1px 2px #1111111c, 0 10px 18px -8px #11111130; color: var(--pencil); font: 400 22px/0.95 'Reenie Beanie', cursive; text-transform: none; letter-spacing: 0; }
 .tag .card b { font-weight: 400; font-size: 34px; line-height: 0.9; color: #333; }
-.tag.hint .card { width: 150px; gap: 6px; }
 
 .js .line { position: absolute; inset: 0; padding: 0; display: block; overflow: visible; }
 .js .item { position: absolute; left: 0; top: 0; }
 .js .print, .js .tag { will-change: transform; }
+/* Off the wall until the script hangs them, so the browser does not fetch every print at once (line.js loads them as they near). */
+.js .print, .js .tag { transform: translateX(-200vw); }
 /* Taken down, the print leaves its clip on the wire. */
 .item.taken .paper { visibility: hidden; }
 .print.drag, .tag.drag { cursor: grabbing; }
@@ -39,7 +40,7 @@ html:not(.js) .print .paper { width: calc(300px * min(var(--ar), 1.4)); }
 .stage.end .hd, .stage.end .meta { opacity: 0; visibility: hidden; }
 .name { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: max-content; font: 400 100px/0.74 'Rozha One', Georgia, serif; letter-spacing: -0.03em; text-transform: none; white-space: nowrap; z-index: 1; user-select: none; padding-top: 0.12em; }
 
-/* The magnifier: a thick clear acrylic lens on a clear rod, carrying a live copy of the line at 1.9x. */
+/* The magnifier: a thick clear acrylic lens on a clear rod, carrying a live copy of the line at --zoom. */
 .loupe { --d: 200px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); z-index: 5; cursor: grab; touch-action: none; outline: none; }
 html:not(.js) .loupe { display: none; }
 .loupe.held { cursor: grabbing; }
@@ -53,6 +54,28 @@ html:not(.js) .loupe { display: none; }
 .lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 3px; z-index: 3; pointer-events: none; background: conic-gradient(from 210deg, #8fd3ff, #ffb3e6, #fff4a8, #a8ffd8, #8fd3ff); opacity: 0.8; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .handle { position: absolute; z-index: -1; left: 85.36%; top: 85.36%; width: calc(var(--d) * 0.15); height: calc(var(--d) * 0.62); margin-left: calc(var(--d) * -0.075); transform-origin: 50% 0; transform: rotate(-45deg); border-radius: 0 0 8px 8px; background: linear-gradient(90deg, #ffffffd9, #e3f3f1b0 28%, #ffffff55 52%, #cfe8e5b8 78%, #ffffffe6); box-shadow: inset 0 0 0 1px #ffffffe0, inset 0 -2px 0 #0e0e0e14, 0 18px 22px -14px #0e0e0e59; backdrop-filter: blur(1.5px) brightness(1.04); }
 .loupe:focus-visible .lens { outline: 1px solid var(--red); outline-offset: 5px; }
+
+/* The opening (scripts/intro.js): the wall stays hidden, and untouchable, until it is hung; without script none of this applies. */
+.stage { transition: opacity 0.7s var(--ease); }
+.js.loading .stage { opacity: 0; }
+.js.loading .stage, .js.handoff .stage { pointer-events: none; }
+/* The line arrives as the name lands; the caption comes last. */
+.js.handoff .stage { transition: opacity 0.6s 0.35s linear; }
+.js.handoff .stage .meta { opacity: 0; }
+.handoff #name, .handoff #loupe { visibility: hidden; }
+.intro { position: fixed; inset: 0; z-index: 60; background: #fff; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
+.js.loading .intro { opacity: 1; visibility: visible; transition: none; }
+.js.handoff .intro { opacity: 1; visibility: visible; background: #fff0; transition: background-color 0.7s var(--ease); }
+.js.seen .intro { display: none; }
+/* The title card, placed by CSS alone so it is up before the script; it shows once the name's font is in. */
+.intro-name { position: absolute; left: 50%; top: 50%; translate: -50% -60%; font: 400 min(calc((100vw - 32px) / 7.5), 19.8vh)/0.74 'Rozha One', Georgia, serif; letter-spacing: -0.03em; text-transform: none; white-space: nowrap; padding-top: 0.12em; opacity: 0; transition: opacity 0.35s; }
+@media (max-width: 700px) { .intro-name { font-size: calc((100vw - 16px) * 0.192); } }
+.fonted .intro-name { opacity: 1; }
+.intro-mag { position: absolute; inset: 0; background: #fff; transform: scale(var(--zoom)); clip-path: circle(0 at -99px -99px); }
+.intro-mag .intro-name { color: var(--red); opacity: 1; }
+.intro-glass { z-index: 1; cursor: default; transform: translate(-999px, -999px); }
+.intro-glass .lens { background: none; }
+.intro-count { position: absolute; left: 0; right: 0; top: 60%; text-align: center; color: var(--mute); opacity: 0; transition: opacity 0.3s; }
 
 body.drag::after { content: ''; position: fixed; inset: 10px; border: 1.5px dashed var(--red); z-index: 40; pointer-events: none; }
 .dropnote { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--ink); color: #fff; padding: 12px 18px; z-index: 41; opacity: 0; pointer-events: none; transition: opacity 0.15s; }

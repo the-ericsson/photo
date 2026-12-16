@@ -25,6 +25,9 @@
 .acc-in { padding: 4px 0 clamp(28px, 3vw, 44px) min(33%, 26rem); display: grid; gap: 14px; text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 1.6; }
 .acc-in p { max-width: 62ch; text-wrap: pretty; color: #cfcfcf; }
 .acc-in .lead { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.45; color: #f1f1f1; }
+.portrait { width: min(100%, 240px); aspect-ratio: 4 / 5; margin-bottom: 10px; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait-ph { height: 100%; display: grid; place-items: center; text-align: center; border: 1px dashed #4a4a4a; color: #8d8d8d; font-size: 11.5px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.6; }
 .links { list-style: none; padding: 0; display: grid; gap: 4px; text-transform: uppercase; letter-spacing: 0.02em; font-size: 13px; }
 .links li { display: flex; gap: 18px; align-items: baseline; color: #f1f1f1; }
 .links li span { color: #8d8d8d; }

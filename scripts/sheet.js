@@ -40,7 +40,7 @@ $('.switch').addEventListener('click', (e) => { const b = e.target.closest('[dat
 function arm(root) {
   root.querySelectorAll('.cell').forEach((c, k) => {
     const img = c.querySelector('img'), done = () => c.classList.add('in');
-    img.style.transitionDelay = `${(k % 6) * 45}ms`;
+    c.style.setProperty('--d', `${(k % 6) * 45}ms`);
     if (img.complete && img.naturalWidth) requestAnimationFrame(done);
     else img.addEventListener('load', done, { once: true });
   });

@@ -1,6 +1,7 @@
 // The drying line: scroll walks it, the walk swings the prints, and an acrylic magnifier rides over it.
 import { printHTML, tagHTML } from '../lib/prints.js';
-import { viewer } from './viewer.js';
+import { viewer, guide } from './viewer.js';
+import { intro, iDot, K } from './intro.js';
 import { loadLocal, prepare, save, toFrame, number } from './local.js';
 
 const $ = (s) => document.querySelector(s);
@@ -12,7 +13,7 @@ let local = [];
 const all = () => [...local, ...frames];
 const byId = (id) => all().find((f) => f.id === id);
 const walk = $('#prints'), stage = $('#stage'), line = $('#line'), wirePath = $('#wire path'), nameEl = $('#name'), meta = $('#meta'), count = $('#count'), hd = $('#hd');
-const loupe = $('#loupe'), lensView = $('#lensView');
+const loupe = $('#loupe'), lensView = $('#lensView'), tcap = $('#tcap');
 const printEl = (id) => line.querySelector(`.print[data-id="${CSS.escape(id)}"]`);
 const itemOf = (id) => items.find((i) => i.el === printEl(id));
 
@@ -75,29 +76,65 @@ function hang() {
   lens.top = hdBottom + lens.d / 2 + 8;
   const sb = stage.getBoundingClientRect(), nb = nameEl.getBoundingClientRect();
   lens.name = { l: nb.left - sb.left, t: nb.top - sb.top, r: nb.right - sb.left, b: nb.bottom - sb.top };
-  if (!lens.moved) {
-    const t = nameEl.firstChild, k = Math.max(0, t.data.indexOf('i')), rg = document.createRange();
-    rg.setStart(t, k); rg.setEnd(t, k + 1);
-    const g = rg.getBoundingClientRect(), ls = parseFloat(getComputedStyle(nameEl).letterSpacing) || 0;
-    // The range's width already has the negative letter-spacing taken off; add it back to centre on the glyph itself.
-    lens.fx = (g.left + (g.width - ls) / 2 - sb.left) / W;
-    lens.fy = (g.top + g.height * TITTLE - sb.top) / H;
-  }
+  if (!lens.moved) restOnI();
   lensBuild();
 }
+// The glass's resting place: on the dot of the i in the name, as a share of the wall.
+function restOnI() {
+  const sb = stage.getBoundingClientRect(), dot = iDot(nameEl);
+  lens.fx = (dot.x - sb.left) / W;
+  lens.fy = (dot.y - sb.top) / H;
+}
 
-/* ---------- The magnifier: a live copy of the wall at 1.9x, inside a thick acrylic lens ---------- */
-const K = 1.9;
-// Height of the i's dot in Rozha One, as a share of the glyph's box from its top (measured from the rendered glyph).
-const TITTLE = 0.284;
+/* ---------- The magnifier: a live copy of the wall at K (--zoom in line.css), inside a thick acrylic lens ---------- */
 const lens = { d: 200, fx: 0, fy: 0, top: 0, x: 0, y: 0, els: [], wire: null, name: null, moved: false };
+// Copies are made in a document with no window, where images never fetch; each copied image then shows the file its
+// wall image already has, so the glass downloads nothing of its own (a plain clone would fetch every print at once).
+const inert = document.implementation.createHTMLDocument('');
+const imgs = (n) => (n.nodeType !== 1 ? [] : n.tagName === 'IMG' ? [n] : [...n.querySelectorAll('img')]);
+const reuse = (img, c) => { if (img.complete && img.currentSrc) c.src = img.currentSrc; else c.removeAttribute('src'); };
+const copy = (el) => {
+  const c = inert.importNode(el, true);
+  if (c.nodeType === 1) { c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); }
+  const real = imgs(el);
+  imgs(c).forEach((img, i) => { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.alt = ''; reuse(real[i], img); });
+  return c;
+};
+// Each wall element and its copy in the glass; changes to the wall are mirrored into the copy as they happen.
+const twins = new Map();
+function twinOf(node) {
+  const path = [];
+  while (node && !twins.has(node)) { const p = node.parentNode; if (!p) return null; path.push([...p.childNodes].indexOf(node)); node = p; }
+  let c = node && twins.get(node);
+  for (let i = path.length; c && i--;) c = c.childNodes[path[i]];
+  return c;
+}
+const mirror = new MutationObserver((muts) => {
+  for (const m of muts) {
+    // Prints added or removed: the glass needs a fresh copy of the line.
+    if (m.type === 'childList' && line.contains(m.target)) return lensBuild();
+    const c = twinOf(m.target);
+    if (!c) continue;
+    if (m.type === 'characterData') c.data = m.target.data;
+    else if (m.type === 'childList') c.replaceChildren(...[...m.target.childNodes].map(copy));
+    else if (m.target.hasAttribute(m.attributeName)) c.setAttribute(m.attributeName, m.target.getAttribute(m.attributeName));
+    else c.removeAttribute(m.attributeName);
+  }
+});
+// Inline styles and the wire's path are written to both every frame, so only text, nodes and classes are watched.
+for (const el of [$('#wire'), line, meta, nameEl]) mirror.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 function lensBuild() {
-  const copy = (el) => { const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); return c; };
-  const w = copy($('#wire')), l = copy(line), m = copy(meta), n = copy(nameEl);
+  mirror.takeRecords();
+  const src = [$('#wire'), line, meta, nameEl];
+  const copies = src.map(copy), [w, l, m] = copies;
+  // The name's copy is a plain div, so the page keeps a single h1.
+  const n = copies[3] = Object.assign(document.createElement('div'), { className: nameEl.className });
+  n.style.cssText = nameEl.style.cssText;
+  n.append(...copy(nameEl).childNodes);
+  twins.clear();
+  src.forEach((s, i) => twins.set(s, copies[i]));
   l.removeAttribute('aria-label');
   l.querySelectorAll('button').forEach((b) => { b.tabIndex = -1; b.removeAttribute('aria-label'); });
-  // Sharper files for the magnified copy.
-  l.querySelectorAll('img').forEach((img) => { img.sizes = `${Math.ceil(parseFloat(img.sizes) * K)}px`; });
   lensView.replaceChildren(w, l, m, n);
   lensView.style.width = `${W}px`;
   lensView.style.height = `${H}px`;
@@ -105,6 +142,8 @@ function lensBuild() {
   lens.els = [...l.children].map((li) => li.firstElementChild);
   placeLens();
 }
+// A wall print finishing its load (or switching file on resize) hands that file to its copy.
+line.addEventListener('load', (e) => { const c = e.target.tagName === 'IMG' && twinOf(e.target); if (c) reuse(e.target, c); }, true);
 function placeLens() {
   const r = lens.d / 2;
   lens.x = clamp(lens.fx * W, r, W - r);
@@ -195,12 +234,10 @@ function frame(now) {
     const c = lens.els[k];
     if (c) c.style.transform = tf;
     if (it.f && px > 0 && px < W) seen.push(it.f);
-    // Native lazy loading misses absolutely placed prints; load each one as the line brings it near.
-    if (it.f && !it.loaded && px < W * 2) {
+    // Native lazy loading misses absolutely placed prints; load each one once the line brings it within a screen of view.
+    if (it.f && !it.loaded && px + it.w / 2 > -W && px - it.w / 2 < W * 2) {
       it.loaded = true;
       it.el.querySelector('img').loading = 'eager';
-      const ci = c?.querySelector('img');
-      if (ci) ci.loading = 'eager';
     }
   });
   if (seen.length) {
@@ -246,7 +283,8 @@ addEventListener('pointermove', (e) => {
   if (!grab) {
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (Math.hypot(dx, dy) < 6) return;
-    if (e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx)) { press = null; return; } // a vertical swipe is a scroll
+    // On touch any swipe walks the line (vertical natively, sideways below); a pen swinging sideways grabs.
+    if (e.pointerType === 'touch' || (e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx))) { press = null; return; }
     grab = press.it; dragged = true;
     grab.drag = { target: grab.th };
     grab.el.classList.add('drag');
@@ -259,6 +297,18 @@ addEventListener('pointermove', (e) => {
 const letGo = () => { if (grab) { grab.drag = null; grab.el.classList.remove('drag'); grab = null; kick(); } press = null; };
 addEventListener('pointerup', letGo);
 addEventListener('pointercancel', letGo);
+// A sideways swipe walks the line too: the stage only lets the browser pan vertically, so sideways moves arrive here.
+let swipe = null;
+stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !loupe.contains(e.target)) swipe = { x: e.clientX, x0: e.clientX, id: e.pointerId }; });
+addEventListener('pointermove', (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  scrollBy(0, swipe.x - e.clientX);
+  swipe.x = e.clientX;
+  if (Math.abs(e.clientX - swipe.x0) > 6) dragged = true;
+});
+const endSwipe = (e) => { if (swipe?.id === e.pointerId) swipe = null; };
+addEventListener('pointerup', endSwipe);
+addEventListener('pointercancel', endSwipe);
 line.addEventListener('click', (e) => {
   const el = e.target.closest('.print');
   if (!el) return;
@@ -308,7 +358,7 @@ function hangLocal() {
   if (local.length) {
     number(local);
     const roll = { key: 'yours', local: true, month: 'Kept in this browser', frames: local };
-    line.querySelector('.hint-item').insertAdjacentHTML('afterend', (tagHTML(roll) + local.map((f) => printHTML(f, true)).join('')).replace(/class="item/g, 'class="item yours'));
+    line.insertAdjacentHTML('afterbegin', (tagHTML(roll) + local.map((f) => printHTML(f, true)).join('')).replace(/class="item/g, 'class="item yours'));
   }
   collect();
   hang();
@@ -352,6 +402,35 @@ addEventListener('drop', (e) => {
   ingest([...e.dataTransfer.files]);
 });
 
+/* ---------- First visit: the glass itself shows the way round, then goes back to its i ---------- */
+const openedOnPrint = location.hash.length > 1;
+function tour() {
+  if (openedOnPrint || !$('#view').hidden || stage.getBoundingClientRect().bottom < innerHeight / 2) return;
+  // Home is the i, measured afresh at the end, or wherever the visitor had already put the glass.
+  const saved = lens.moved && { fx: lens.fx, fy: lens.fy }, touch = matchMedia('(hover: none)').matches;
+  const home = () => { if (saved) Object.assign(lens, saved); else restOnI(); return [lens.fx * W, lens.fy * H]; };
+  // The middle of each picture in view, left to right.
+  const prints = () => items.filter((it) => it.f).map((it) => { const px = it.x - o; return [px, wireY(px) + 13 + it.h * 0.45]; }).filter(([x]) => x > lens.d / 2 && x < W - lens.d / 2);
+  const nth = (k) => { const p = prints(); return p.length ? p[k < 0 ? p.length - 1 : Math.min(k, p.length - 1)] : [W / 2, H / 2]; };
+  const x0 = W * 0.3, run = W * 0.3;
+  guide({
+    key: 'line-tour-done', cap: tcap, r: () => lens.d / 2,
+    from: () => [lens.x, lens.y],
+    stops: [
+      // Along the wire, as a walk would carry it.
+      { text: touch ? 'Swipe to walk the line' : 'Scroll or swipe to walk the line', at: () => [x0, wireY(x0) + lens.d * 0.4], during: (u) => { const v = (1 - Math.cos(Math.PI * u)) / 2; return [run * v, wireY(x0 + run * v) - wireY(x0)]; } },
+      // A little circle, as if in a hand.
+      { text: 'Drag me to look closer', at: () => nth(-1), during: (u) => [Math.sin(u * Math.PI * 4) * 14, (Math.cos(u * Math.PI * 4) - 1) * 8] },
+      { text: `${touch ? 'Tap' : 'Click'} a print to take it down`, at: () => nth(0) },
+    ],
+    back: home,
+    // The same path the glass always takes, so the view inside it stays true while it travels.
+    move: (x, y) => { lens.fx = x / W; lens.fy = y / H; placeLens(); return [lens.x, lens.y]; },
+    end: () => { home(); placeLens(); },
+    still: () => [lens.x, lens.y],
+  });
+}
+
 /* ---------- Start ---------- */
 collect();
 hang();
@@ -359,4 +438,22 @@ kick();
 loadLocal().then((l) => { if (l.length) { local = l; hangLocal(); } v.fromHash(); });
 let resizeT;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { hang(); kick(); }, 80); });
-document.fonts?.ready.then(() => { hang(); kick(); });
+const fontsIn = document.fonts?.ready || Promise.resolve();
+fontsIn.then(() => { hang(); kick(); });
+// The opening waits for the name's font, but not for long.
+// fontsIn above has already re-hung the line if the font won; if the timer won, nothing has moved since the first hang.
+Promise.race([fontsIn, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+  intro({
+    count: all().length,
+    // The name's font lost the race: fade in plainly rather than swap fonts mid-animation.
+    plain: !document.fonts?.check('100px "Rozha One"'),
+    target: () => {
+      const sb = stage.getBoundingClientRect();
+      return { name: nameEl.getBoundingClientRect(), size: parseFloat(nameEl.style.fontSize), x: sb.left + lens.x, y: sb.top + lens.y, d: lens.d, onStage: sb.bottom > innerHeight / 2 };
+    },
+    // The line fades in already swaying, as if just hung.
+    swing: () => { if (!reduce.matches) { items.forEach((it) => { it.om += (Math.random() - 0.5) * 1.4; }); kick(); } },
+    // Once the loader has faded and the caption is in.
+    done: () => setTimeout(tour, 900),
+  });
+});

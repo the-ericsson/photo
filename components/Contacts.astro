@@ -1,0 +1,16 @@
+---
+// The contact list, in each place's own look: list and link are its classes; inside puts the label in the link (the contact page's rows).
+// Everything but email opens in a new tab.
+import config from '../site.config.js';
+const { list, link, inside = false } = Astro.props;
+---
+<ul class={list}>
+  {config.contact.map((c) => {
+    const out = !c.href.startsWith('mailto:');
+    const a = { class: link, href: c.href, target: out ? '_blank' : undefined, rel: out ? 'noopener' : undefined };
+    const tab = out && <span class="vh"> (opens in a new tab)</span>;
+    return <li>{inside
+      ? <a {...a}><span class="ct-v">{c.value}</span><span class="bk">{c.label}{tab}</span></a>
+      : <Fragment><a {...a}>{c.value}{tab}</a><span>{c.label}</span></Fragment>}</li>;
+  })}
+</ul>

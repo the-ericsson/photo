@@ -16,9 +16,10 @@
 /* Before a print arrives its frame is a hairline square; it wipes up into place when it has loaded. */
 .ph { position: relative; aspect-ratio: 1; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--hair); transition: box-shadow 0.6s; }
 .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-.js .ph img { clip-path: inset(100% 0 0 0); transition: clip-path 0.9s var(--ease); }
 .cell.in .ph { box-shadow: inset 0 0 0 1px #e3e3e300; }
-.cell.in .ph img { clip-path: inset(0); }
+/* The wipe is a paper cover that rolls up off the print. Never clip the <img> itself: Chromium won't fetch a fully clipped lazy image. */
+.js .ph::after { content: ''; position: absolute; inset: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); transform-origin: 50% 0; transition: transform 0.9s var(--ease) var(--d, 0ms); }
+.cell.in .ph::after { transform: scaleY(0); }
 .cap { display: flex; gap: 12px; color: var(--mute); white-space: pre; overflow: hidden; }
 .cap b { font-weight: 400; color: var(--ink); min-width: 2ch; transition: color 0.2s; }
 .cell:hover .cap b, .cell:focus-visible .cap b { color: var(--red); }
@@ -63,6 +64,7 @@ html.pen main, html.pen main * { cursor: none; }
 }
 @media (max-width: 700px) {
   .ixhead { padding-top: 130px; }
+  .ixctl { justify-items: start; text-align: left; } /* wrapped under the title: line up with it on the left */
   .cs { grid-template-columns: repeat(3, 1fr); gap: 22px 12px; }
   .cap span { display: none; }
 }

@@ -10,12 +10,28 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22" # latest 22.x; must satisfy engines.node in package.json
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # withastro/action also caches node_modules/.astro (processed images) by default (cache: true).
       - uses: withastro/action@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
   deploy:
     needs: build

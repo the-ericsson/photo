@@ -1,4 +1,8 @@
 /* Every page: the darkroom palette, one mono voice from the acrylic room, the corner header, the bracket. */
+/* Self-hosted, latin subset only. Family names must stay as they are: the intro waits on '100px "Rozha One"'. */
+@font-face { font-family: 'Fragment Mono'; font-weight: 400; font-display: swap; src: url('/fonts/fragment-mono-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Rozha One'; font-weight: 400; font-display: swap; src: url('/fonts/rozha-one-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Reenie Beanie'; font-weight: 400; font-display: swap; src: url('/fonts/reenie-beanie-latin.woff2') format('woff2'); }
 :root {
   --ink: #0e0e0e;
   --mute: #6b6f73;
@@ -28,7 +32,8 @@ img { display: block; }
 .bk::before { content: '['; right: 100%; transform: translateX(-10px); }
 .bk::after { content: ']'; left: 100%; transform: translateX(10px); }
 .bk:hover::before, .bk:hover::after, .bk:focus-visible::before, .bk:focus-visible::after,
-.bk[aria-current]::before, .bk[aria-current]::after, .bk[aria-pressed='true']::before, .bk[aria-pressed='true']::after { opacity: 1; transform: none; }
+.bk[aria-current]::before, .bk[aria-current]::after, .bk[aria-pressed='true']::before, .bk[aria-pressed='true']::after,
+.bk[aria-expanded='true']::before, .bk[aria-expanded='true']::after { opacity: 1; transform: none; }
 .bk:disabled::before, .bk:disabled::after { opacity: 0; }
 .bk:focus-visible { outline: none; color: var(--red); }
 
@@ -38,14 +43,22 @@ img { display: block; }
 .tl { display: flex; }
 .logo { font-size: 30px; line-height: 0.9; letter-spacing: -0.04em; text-transform: none; }
 .logo span { display: block; font-size: 11.5px; letter-spacing: 0.02em; margin-top: 8px; text-transform: uppercase; color: var(--mute); }
-.tr { display: flex; gap: clamp(48px, 8vw, 120px); text-align: right; }
-.tr nav { display: grid; justify-items: start; }
-.when { display: grid; justify-items: end; }
+.tr { position: relative; text-align: right; }
+.menu { display: flex; gap: clamp(40px, 6vw, 96px); align-items: flex-start; }
+.tr nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 28px; } /* 28px leaves room for the brackets */
+.hd .when { display: grid; justify-items: end; white-space: nowrap; } /* scoped: the Index list has its own .when; "12:41 PM" never splits */
+.burger { display: none; }
+.burger .x, .burger[aria-expanded='true'] .o { display: none; }
+.burger[aria-expanded='true'] .x { display: inline; }
 .dark .logo span { color: #9a9a9a; }
 .foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 22px var(--pad) 28px; border-top: 1px solid var(--hair); color: var(--mute); }
 
 @media (max-width: 760px) {
   .hd { inset: 18px 16px auto; }
-  .tr { gap: 16px; } /* room for "Add photos" beside "Say hello!" down to 360px */
-  .hd .when > span { display: none; } /* phones keep "Say hello!", the way into Contact; the clock goes */
+  /* Phones: the row folds behind [Menu]; open, it drops as a right-aligned stack, clocks included. */
+  .burger { display: inline; }
+  .burger[aria-expanded='false'] + .menu { display: none; }
+  .menu { position: absolute; top: 100%; right: -12px; margin-top: 10px; padding: 12px; flex-direction: column; align-items: flex-end; gap: 14px; background: #fff; }
+  .dark .menu { background: #0b0b0b; }
+  .tr nav { flex-direction: column; align-items: flex-end; gap: 8px; } /* roomier tap targets */
 }

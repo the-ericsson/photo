@@ -2,6 +2,7 @@
 // About on the home page: a serif title, the bio on the left, contacts on the right, then the footer.
 import '../styles/band.css';
 import config from '../site.config.js';
+import Contacts from './Contacts.astro';
 const { foot = null } = Astro.props;
 ---
 <section class="band ah" id="about" aria-labelledby="about-h">
@@ -10,7 +11,7 @@ const { foot = null } = Astro.props;
     <div class="ah-bio">{config.bio.map((p) => <p>{p}</p>)}</div>
     <div>
       <h3 class="ah-sub">Contact</h3>
-      <ul class="ah-links">{config.contact.map((c) => <li><a href={c.href}>{c.value}</a><span>{c.label}</span></li>)}</ul>
+      <Contacts list="ah-links" />
     </div>
   </div>
   <footer class="bfoot ah-foot"><p>&copy; {new Date().getFullYear()} {config.fullName}</p>{foot && <p>{foot}</p>}</footer>
