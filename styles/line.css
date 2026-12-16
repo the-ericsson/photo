@@ -1,0 +1,67 @@
+/* Drying Line: white darkroom wall, one wire, red clips, fibre prints, and an acrylic magnifier. */
+:root { --paper: #f6f4ef; --pencil: #4a4a4a; }
+
+.walk { position: relative; }
+.stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; }
+.js .stage { position: sticky; top: 0; }
+
+.wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.wire path { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+
+/* Without script the line is a plain scrolling row; the script hangs it. */
+.line { list-style: none; padding: 170px var(--pad) 0; display: flex; gap: 56px; align-items: flex-start; overflow-x: auto; position: relative; z-index: 3; }
+.item { flex: none; }
+.print { position: relative; display: block; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transform-origin: 50% 0; }
+.print .paper { display: block; background: #fff; padding: 3% 3% 4%; box-shadow: 0 1px 2px #1111111c, 0 14px 28px -10px #11111138, 0 2px 8px -4px #1111111a; transition: box-shadow 0.2s; }
+.print img { width: 100%; height: auto; aspect-ratio: var(--ar); user-select: none; -webkit-user-drag: none; background: #ececec; }
+html:not(.js) .print .paper { width: calc(300px * min(var(--ar), 1.4)); }
+.clip { position: absolute; left: 50%; top: -30px; width: 20px; height: 46px; margin-left: -10px; z-index: 2; pointer-events: none; filter: drop-shadow(1px 2px 1.5px #11111133); }
+.print:hover .paper { box-shadow: 0 1px 2px #1111111c, 0 20px 34px -10px #11111142, 0 2px 8px -4px #1111111a; }
+.print:focus-visible { outline: none; }
+.print:focus-visible .paper { outline: 1px solid var(--red); outline-offset: 5px; }
+.tag { position: relative; display: block; transform-origin: 50% 0; }
+.tag .card { display: grid; background: var(--paper); padding: 10px 12px 11px; width: 124px; box-shadow: 0 1px 2px #1111111c, 0 10px 18px -8px #11111130; color: var(--pencil); font: 400 22px/0.95 'Reenie Beanie', cursive; text-transform: none; letter-spacing: 0; }
+.tag .card b { font-weight: 400; font-size: 34px; line-height: 0.9; color: #333; }
+.tag.hint .card { width: 150px; gap: 6px; }
+
+.js .line { position: absolute; inset: 0; padding: 0; display: block; overflow: visible; }
+.js .item { position: absolute; left: 0; top: 0; }
+.js .print, .js .tag { will-change: transform; }
+/* Taken down, the print leaves its clip on the wire. */
+.item.taken .paper { visibility: hidden; }
+.print.drag, .tag.drag { cursor: grabbing; }
+
+.meta { position: absolute; left: var(--pad); right: var(--pad); bottom: 30%; color: var(--mute); z-index: 1; }
+/* On phones the glass starts on the i, at the left; keep the caption clear of it. */
+@media (max-width: 700px) { .meta { text-align: right; } }
+/* At the end of the walk the header and the caption fade; once faded they are hidden, so their links leave the tab order. */
+.stage .hd, .stage .meta { transition: opacity 0.5s var(--ease), visibility 0.5s; }
+.stage.end .hd, .stage.end .meta { opacity: 0; visibility: hidden; }
+.name { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: max-content; font: 400 100px/0.74 'Rozha One', Georgia, serif; letter-spacing: -0.03em; text-transform: none; white-space: nowrap; z-index: 1; user-select: none; padding-top: 0.12em; }
+
+/* The magnifier: a thick clear acrylic lens on a clear rod, carrying a live copy of the line at 1.9x. */
+.loupe { --d: 200px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); z-index: 5; cursor: grab; touch-action: none; outline: none; }
+html:not(.js) .loupe { display: none; }
+.loupe.held { cursor: grabbing; }
+.lens { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 22px 34px -14px #0e0e0e4d, 0 6px 12px -6px #0e0e0e33; }
+.lens-view { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lens-view .print, .lens-view .tag { will-change: auto; }
+/* Through the glass the name is red; it eases in as the lens reaches it. */
+.lens-view .name { transition: color 0.6s var(--ease); }
+.loupe.on-name .lens-view .name { color: var(--red); }
+.lens::before { content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: 2; pointer-events: none; background: radial-gradient(90% 60% at 32% 14%, #ffffffa6, #ffffff00 52%), radial-gradient(closest-side, #ffffff00 80%, #9fd6d01c 90%, #0e0e0e2e 100%); box-shadow: inset 0 0 0 1px #ffffffe0, inset 0 -8px 18px #0e0e0e1f, inset 0 8px 16px #ffffff99; }
+.lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 3px; z-index: 3; pointer-events: none; background: conic-gradient(from 210deg, #8fd3ff, #ffb3e6, #fff4a8, #a8ffd8, #8fd3ff); opacity: 0.8; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.handle { position: absolute; z-index: -1; left: 85.36%; top: 85.36%; width: calc(var(--d) * 0.15); height: calc(var(--d) * 0.62); margin-left: calc(var(--d) * -0.075); transform-origin: 50% 0; transform: rotate(-45deg); border-radius: 0 0 8px 8px; background: linear-gradient(90deg, #ffffffd9, #e3f3f1b0 28%, #ffffff55 52%, #cfe8e5b8 78%, #ffffffe6); box-shadow: inset 0 0 0 1px #ffffffe0, inset 0 -2px 0 #0e0e0e14, 0 18px 22px -14px #0e0e0e59; backdrop-filter: blur(1.5px) brightness(1.04); }
+.loupe:focus-visible .lens { outline: 1px solid var(--red); outline-offset: 5px; }
+
+body.drag::after { content: ''; position: fixed; inset: 10px; border: 1.5px dashed var(--red); z-index: 40; pointer-events: none; }
+.dropnote { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--ink); color: #fff; padding: 12px 18px; z-index: 41; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+body.drag .dropnote { opacity: 1; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); background: var(--ink); color: #fff; padding: 10px 16px; max-width: min(90vw, 34rem); z-index: 45; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.3s var(--ease); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: opacity 0.2s; }
+  .stage .hd, .stage .meta, .lens-view .name { transition: none; }
+}
+

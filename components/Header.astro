@@ -1,0 +1,25 @@
+---
+// The corner header from the acrylic room: name top left, places and the Boston clock top right.
+import config from '../site.config.js';
+const { root = './', current, add = false } = Astro.props;
+const links = [['line', 'Line', root], ['index', 'Index', `${root}prints/`], ['about', 'About', `${root}about/`]];
+---
+<header class="hd" id="hd">
+  <div class="tl">
+    <a class="logo" href={root}>{config.name}<span>Photographs</span></a>
+  </div>
+  <div class="tr">
+    <nav aria-label="Site">
+      {links.map(([k, t, href]) => <a class="bk" href={href} aria-current={k === current ? 'page' : undefined}>{t}</a>)}
+      {add && <button type="button" class="bk" id="add">Add photos</button>}
+      {config.mainSite && <a class="bk" href={config.mainSite}>Main site</a>}
+    </nav>
+    <div class="when"><span>[BOS] <span id="clock">&nbsp;</span></span><a class="bk" href={`${root}contact/`} aria-current={current === 'contact' ? 'page' : undefined}>Say hello!</a></div>
+  </div>
+</header>
+<script>
+  const clock = document.getElementById('clock');
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); };
+  tick();
+  setInterval(tick, 15000);
+</script>

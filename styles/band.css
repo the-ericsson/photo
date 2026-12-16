@@ -1,0 +1,54 @@
+/* About, in the dark: big mono rows that open in place. */
+.band { background: #0b0b0b; color: #f1f1f1; padding: clamp(80px, 11vw, 160px) var(--pad) 0; }
+.acc { list-style: none; padding: 0; border-top: 1px solid #2c2c2c; }
+.acc > li { border-bottom: 1px solid #2c2c2c; }
+.acc h3 { font: inherit; }
+.acc-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: clamp(14px, 1.7vw, 24px) 0; text-align: left; }
+.acc-t { font-size: clamp(30px, 5vw, 76px); line-height: 1; letter-spacing: -0.04em; transition: transform 0.6s var(--ease); }
+.acc-row:hover .acc-t { transform: translateX(clamp(10px, 1.4vw, 22px)); }
+.acc-row:focus-visible { outline: none; }
+.acc-row:focus-visible .acc-t { color: var(--red); }
+/* [VIEW] on hover, [CLOSE] once open: the brackets close in on the word. */
+.acc-a { position: relative; margin-right: 12px; color: #8d8d8d; transition: color 0.2s; }
+.acc-a .c, [aria-expanded='true'] .acc-a .v { display: none; }
+[aria-expanded='true'] .acc-a .c { display: inline; }
+.acc-a::before, .acc-a::after { position: absolute; top: 0; opacity: 0; transition: opacity 0.2s, transform 0.45s var(--ease); }
+.acc-a::before { content: '['; right: 100%; transform: translateX(-12px); }
+.acc-a::after { content: ']'; left: 100%; transform: translateX(12px); }
+.acc-row:hover .acc-a, .acc-row:focus-visible .acc-a, [aria-expanded='true'] .acc-a { color: #fff; }
+.acc-row:hover .acc-a::before, .acc-row:hover .acc-a::after, .acc-row:focus-visible .acc-a::before, .acc-row:focus-visible .acc-a::after,
+[aria-expanded='true'] .acc-a::before, [aria-expanded='true'] .acc-a::after { opacity: 1; transform: none; }
+
+.acc-p { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.6s var(--ease), visibility 0s 0.6s; }
+.acc h3:has([aria-expanded='true']) + .acc-p { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.6s var(--ease); }
+.acc-p > div { overflow: hidden; min-height: 0; }
+.acc-in { padding: 4px 0 clamp(28px, 3vw, 44px) min(33%, 26rem); display: grid; gap: 14px; text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 1.6; }
+.acc-in p { max-width: 62ch; text-wrap: pretty; color: #cfcfcf; }
+.acc-in .lead { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.45; color: #f1f1f1; }
+.links { list-style: none; padding: 0; display: grid; gap: 4px; text-transform: uppercase; letter-spacing: 0.02em; font-size: 13px; }
+.links li { display: flex; gap: 18px; align-items: baseline; color: #f1f1f1; }
+.links li span { color: #8d8d8d; }
+.links a { color: #fff; }
+.bfoot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 26px 0 30px; color: #8d8d8d; }
+
+/* Home: a serif title over two columns, bio left, contacts right. */
+.ah-h { font: 400 clamp(60px, 6vw, 96px)/0.9 'Rozha One', Georgia, serif; letter-spacing: -0.03em; text-transform: none; margin-bottom: clamp(28px, 3.5vw, 52px); }
+.ah-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+.ah-bio { display: grid; gap: 1em; text-transform: none; letter-spacing: 0; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.65; }
+.ah-bio p { max-width: 60ch; text-wrap: pretty; }
+.ah-sub { font: inherit; margin-bottom: 10px; }
+.ah-links { list-style: none; padding: 0; display: grid; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.ah-links li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
+.ah-links a { text-decoration: underline; text-decoration-color: #8d8d8d; text-underline-offset: 3px; }
+.ah-links a:hover { text-decoration-color: currentColor; }
+.ah-links span { color: #8d8d8d; }
+.ah-foot { margin-top: clamp(80px, 11vw, 160px); border-top: 1px solid #2c2c2c; }
+
+@media (max-width: 760px) {
+  .acc-in { padding-left: 0; }
+  .links li { flex-direction: column; gap: 0; }
+  .ah-cols { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-p, .acc h3:has([aria-expanded='true']) + .acc-p, .acc-t { transition: none; }
+}

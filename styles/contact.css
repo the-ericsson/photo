@@ -1,0 +1,19 @@
+/* Contact, in the dark: one big mono row per public contact; the small label takes the brackets. */
+.ct { min-height: 100vh; display: flex; flex-direction: column; padding: clamp(80px, 11vw, 160px) var(--pad) 0; }
+.ct-list { list-style: none; padding: 0; border-top: 1px solid var(--hair); }
+.ct-list li { border-bottom: 1px solid var(--hair); }
+.ct-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: clamp(14px, 1.7vw, 24px) 0; }
+.ct-v { font-size: clamp(30px, 5vw, 76px); line-height: 1; letter-spacing: -0.04em; text-transform: none; overflow-wrap: anywhere; transition: transform 0.6s var(--ease); }
+.ct-row .bk { margin-right: 12px; color: var(--mute); transition: color 0.2s; }
+.ct-row:hover .ct-v { transform: translateX(clamp(10px, 1.4vw, 22px)); }
+.ct-row:hover .bk, .ct-row:focus-visible .bk { color: #fff; }
+.ct-row:hover .bk::before, .ct-row:hover .bk::after, .ct-row:focus-visible .bk::before, .ct-row:focus-visible .bk::after { opacity: 1; transform: none; }
+.ct-foot { margin-top: auto; padding: 26px 0 30px; color: var(--mute); }
+
+@media (max-width: 760px) {
+  .ct-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-v, .ct-row .bk::before, .ct-row .bk::after { transition: none; }
+  .ct-row:hover .ct-v { transform: none; }
+}

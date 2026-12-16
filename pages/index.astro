@@ -1,0 +1,48 @@
+---
+import '../styles/base.css';
+import '../styles/line.css';
+import config from '../site.config.js';
+import { loadArchive } from '../lib/photos.js';
+import { lineHTML } from '../lib/prints.js';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import AboutHome from '../components/AboutHome.astro';
+import Viewer from '../components/Viewer.astro';
+
+const { rolls, frames } = await loadArchive();
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <Head title={config.title} description={config.description} search="A photography portfolio hung on a drying line in a white darkroom. Each photo is a white-bordered print held by a red clip on one sagging wire; scrolling walks the line and the prints swing with pendulum physics, and a clear acrylic magnifier that turns the name red can be dragged over them. Taking a print down turns it into a face-mounted acrylic block that tilts, turns over to an engraved aluminium back, and scrolls to the next print. Below the line sits a black About section with a short bio and contact links." />
+</head>
+<body>
+  <a class="skip" href="#about">Skip to About</a>
+  <main id="main">
+    <section class="walk" id="prints" aria-label="Prints on the line">
+      <div class="stage" id="stage">
+        <Header root="./" current="line" add />
+        <svg class="wire" id="wire" aria-hidden="true"><path /></svg>
+        <ol class="line" id="line" aria-label="Prints, newest first"><Fragment set:html={lineHTML(rolls)} /></ol>
+        <div class="loupe" id="loupe" role="button" tabindex="0" aria-roledescription="magnifier" aria-label="Magnifier over the line. Drag it, or move it with the arrow keys; Enter takes down the print under it.">
+          <div class="lens"><div class="lens-view" id="lensView" aria-hidden="true"></div></div>
+          <span class="handle"></span>
+        </div>
+        <div class="meta" id="meta">
+          <p id="count">{frames.length} prints, newest first</p>
+        </div>
+        <h1 class="name" id="name">{config.name}</h1>
+      </div>
+    </section>
+    <AboutHome foot="Drop JPEGs anywhere on the line to hang your own. Only this browser keeps them." />
+  </main>
+
+  <Viewer frames={frames} close="Hang it back" />
+  <div class="dropnote" aria-hidden="true">Drop to hang them on the line</div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <input type="file" id="file" accept="image/jpeg" multiple hidden />
+  <script>
+    import '../scripts/line.js';
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+---
+// About, as rows that open in place: hover says [VIEW], an open row says [CLOSE]. All rows start open.
+import '../styles/band.css';
+import config from '../site.config.js';
+const rows = [['bio', 'About'], ['contact', 'Contact']];
+---
+<section class="band" id="about" aria-labelledby="about-h">
+  <h2 class="vh" id="about-h">About {config.name}</h2>
+  <ul class="acc">
+    {rows.map(([id, label]) => (
+      <li>
+        <h3><button type="button" class="acc-row" aria-expanded="true" aria-controls={`acc-${id}`}><span class="acc-t">{label}</span><span class="acc-a" aria-hidden="true"><span class="v">View</span><span class="c">Close</span></span></button></h3>
+        <div class="acc-p" id={`acc-${id}`} role="region" aria-label={label}><div><div class="acc-in">
+          {id === 'bio' && config.bio.map((p) => <p class="lead">{p}</p>)}
+          {id === 'contact' && <ul class="links">{config.contact.map((c) => <li><a class="bk" href={c.href}>{c.value}</a><span>{c.label}</span></li>)}</ul>}
+        </div></div></div>
+      </li>
+    ))}
+  </ul>
+  <footer class="bfoot"><p>&copy; {new Date().getFullYear()} {config.fullName}</p></footer>
+</section>
+<script>
+  for (const b of document.querySelectorAll('.acc-row')) b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+</script>

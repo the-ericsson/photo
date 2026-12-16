@@ -1,0 +1,20 @@
+---
+import '../styles/base.css';
+import config from '../site.config.js';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import About from '../components/About.astro';
+---
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <Head title={`About / ${config.title}`} description={`About ${config.name} and how to get in touch.`} search="The About page of a photography portfolio, black, in one monospace face: big rows for About and Contact that open in place, with [VIEW] and [CLOSE] brackets." />
+</head>
+<body>
+  <a class="skip" href="#about">Skip to About</a>
+  <main id="main">
+    <Header root="../" current="about" />
+    <About />
+  </main>
+</body>
+</html>

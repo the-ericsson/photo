@@ -1,0 +1,27 @@
+---
+// A print taken down: a face-mounted acrylic block with an aluminium back, and its record beside it.
+import '../styles/viewer.css';
+const { frames, close = 'Close' } = Astro.props;
+---
+<div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vtitle" hidden>
+  <div class="vbg" id="vbg"></div>
+  <div class="vstage" id="vstage">
+    <div class="vshade" id="vshade" aria-hidden="true"></div>
+    <div class="vbox" id="vbox" role="button" tabindex="0" aria-label="Turn the block over to read its back"><div class="vblock" id="vblock"></div></div>
+  </div>
+  <aside class="sheet" id="sheet">
+    <h2 id="vtitle"></h2>
+    <p class="vroll" id="vroll"></p>
+    <dl class="record" id="vrec"></dl>
+    <div class="hist" id="vhist" role="img" aria-label="Luminance histogram of this print"></div>
+    <div class="vctl">
+      <button type="button" class="bk" id="vprev">Prev</button>
+      <span id="vpos"></span>
+      <button type="button" class="bk" id="vnext">Next</button>
+      <button type="button" class="bk" id="vturn">Turn over</button>
+      <button type="button" class="bk" id="vclose">{close}</button>
+    </div>
+    <p class="vhint">Scroll for the next print. Click the block to turn it over.</p>
+  </aside>
+</div>
+<script type="application/json" id="frames" set:html={JSON.stringify(frames).replace(/</g, '\\u003c')} />

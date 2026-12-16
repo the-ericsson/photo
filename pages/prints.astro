@@ -1,0 +1,45 @@
+---
+import '../styles/base.css';
+import '../styles/sheet.css';
+import config from '../site.config.js';
+import { loadArchive } from '../lib/photos.js';
+import { sheetHTML, indexHTML } from '../lib/prints.js';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import Viewer from '../components/Viewer.astro';
+
+const { rolls, frames } = await loadArchive();
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <Head title={`Index / ${config.title}`} description={`Every print by ${config.name}, as a contact sheet or a list of camera records.`} search="The index of a photography portfolio: every print on a white contact sheet that curves like a print on a drum and bends further while scrolling, marked up by a red pencil cursor that draws loops around prints; or a list view with each print's camera record. Prints open as acrylic blocks." />
+</head>
+<body>
+  <a class="skip" href="#prints">Skip to the prints</a>
+  <main id="main">
+    <Header root="../" current="index" />
+    <div class="ixhead">
+      <h1>Index</h1>
+      <div class="ixctl">
+        <div class="switch" role="group" aria-label="Show the prints as">
+          <button type="button" class="bk" data-view="grid" aria-pressed="true">Grid</button>
+          <button type="button" class="bk" data-view="list" aria-pressed="false">List</button>
+        </div>
+        <p>{frames.length} prints in {rolls.length} rolls, newest first</p>
+      </div>
+    </div>
+    <div id="prints">
+      <div class="grid" id="grid"><Fragment set:html={sheetHTML(rolls)} /></div>
+      <div class="list" id="list" hidden><Fragment set:html={indexHTML(rolls)} /></div>
+    </div>
+    <footer class="foot"><p>&copy; {new Date().getFullYear()} {config.fullName}</p><a class="bk" href="../">Back to the line</a></footer>
+  </main>
+  <Viewer frames={frames} close="Close" />
+  <canvas class="trail" id="trail" aria-hidden="true"></canvas>
+  <div class="pencil out" id="pencil" aria-hidden="true"><svg viewBox="0 0 40 40"><g transform="translate(1 1) rotate(45)"><path d="M0 0L6 -1.9V1.9Z" fill="#2b2b2b" /><path d="M6 -1.9L13 -4.2V4.2L6 1.9Z" fill="#e8cfa6" /><path d="M10.4 -3.3L13 -4.2V4.2L10.4 3.3Z" fill="#d7261e" /><rect x="13" y="-4.2" width="33" height="8.4" fill="#d7261e" /><rect x="13" y="-1.1" width="33" height="2.2" fill="#b01f18" /><rect x="46" y="-4.2" width="3.4" height="8.4" fill="#8f1913" /></g></svg></div>
+  <script>
+    import '../scripts/sheet.js';
+  </script>
+</body>
+</html>
